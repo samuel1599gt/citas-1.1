@@ -1,54 +1,39 @@
-version: '3.8'
-
 services:
-  # --- SERVICIO 1: LA BASE DE DATOS ---
   database:
     build: ./db
-    container_name: postgres_db
-    restart: always
+    container_name: db_citas_cont
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - red_interna_app
-    # El Dockerfile de la DB ya tiene el HEALTHCHECK, 
-    # aquí solo confirmamos que el servicio es vital.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  # --- SERVICIO 2: EL BACKEND ---
   backend:
     build: ./back
-    container_name: api_backend
-    restart: always
-    environment:
-      # Conexión a DB usando el nombre del servicio 'database'
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
-      # URL del servidor físico externo de ML
-      ML_API_URL: ${ML_SERVICE_URL}
+    container_name: back_citas_cont
     depends_on:
       database:
-        condition: service_healthy # No arranca el back hasta que la DB esté lista
-    networks:
-      - red_interna_app
+        condition: service_healthy
+    environment:
+      # Construimos la URL de conexión dinámicamente
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      ML_SERVICE_URL: ${ML_SERVICE_URL}
+    ports:
+      - "8000:8000"
 
-  # --- SERVICIO 3: EL FRONTEND ---
   frontend:
     build: ./front
-    container_name: web_frontend
-    restart: always
+    container_name: front_citas_cont
     ports:
-      - "80:80" 
+      - "80:80"
     depends_on:
       - backend
-    networks:
-      - red_interna_app
-
-# --- REDES Y VOLÚMENES ---
-networks:
-  red_interna_app:
-    driver: bridge 
 
 volumes:
-  postgres_data: 
+  postgres_data:

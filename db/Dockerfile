@@ -1,4 +1,4 @@
-ROM postgres:15-alpine
+FROM postgres:15-alpine
 
 # Etiquetas de metadatos
 LABEL maintainer=""
