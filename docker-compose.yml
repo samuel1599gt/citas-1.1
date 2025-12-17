@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # --- SERVICIO 1: LA BASE DE DATOS ---
+  database:
+    build: ./db
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - red_interna_app
+    # El Dockerfile de la DB ya tiene el HEALTHCHECK, 
+    # aquí solo confirmamos que el servicio es vital.
+
+  # --- SERVICIO 2: EL BACKEND ---
+  backend:
+    build: ./back
+    container_name: api_backend
+    restart: always
+    environment:
+      # Conexión a DB usando el nombre del servicio 'database'
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      # URL del servidor físico externo de ML
+      ML_API_URL: ${ML_SERVICE_URL}
+    depends_on:
+      database:
+        condition: service_healthy # No arranca el back hasta que la DB esté lista
+    networks:
+      - red_interna_app
+
+  # --- SERVICIO 3: EL FRONTEND ---
+  frontend:
+    build: ./front
+    container_name: web_frontend
+    restart: always
+    ports:
+      - "80:80" 
+    depends_on:
+      - backend
+    networks:
+      - red_interna_app
+
+# --- REDES Y VOLÚMENES ---
+networks:
+  red_interna_app:
+    driver: bridge 
+
+volumes:
+  postgres_data: 

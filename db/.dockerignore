@@ -1,0 +1,5 @@
+# Ignorar logs y datos locales
+data/
+*.log
+Dockerfile
+.dockerignore

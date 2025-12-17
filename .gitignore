@@ -1,0 +1,57 @@
+# ==========================================
+# 🛡️ SEGURIDAD Y SECRETOS 
+# ==========================================
+
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ==========================================
+# 🐍 BACKEND 
+# ==========================================
+
+back/_pycache_/
+back/*.py[cod]
+back/.venv/
+back/env/
+back/.pytest_cache/
+
+
+back/node_modules/
+back/npm-debug.log*
+
+# ==========================================
+# ⚛️ FRONTEND (React, Vue, etc.)
+# ==========================================
+front/node_modules/
+front/.next/
+front/out/
+front/build/
+front/dist/
+front/.eslintcache
+
+# ==========================================
+# 🐘 BASE DE DATOS (PostgreSQL)
+# ==========================================
+
+db/data/
+*.sql.gz
+*.sql.tar
+
+# ==========================================
+# 🐳 DOCKER
+# ==========================================
+.docker/
+
+*.log
+
+# ==========================================
+# 💻 SISTEMA Y EDITORES
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
